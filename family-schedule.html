@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Family Class Schedule</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f0f4f8;
+      color: #2d3748;
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 1.5rem 2rem;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+
+    header h1 { font-size: 1.8rem; font-weight: 700; }
+    header p { opacity: 0.85; margin-top: 0.25rem; font-size: 0.95rem; }
+
+    .tabs {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 1.5rem 1rem 0;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 0.6rem 1.4rem;
+      border: 2px solid transparent;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 600;
+      background: white;
+      transition: all 0.2s;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+    }
+
+    .tab-btn.active, .tab-btn:hover { color: white; border-color: transparent; }
+    .tab-btn[data-member="adult1"].active, .tab-btn[data-member="adult1"]:hover { background: #4f46e5; }
+    .tab-btn[data-member="adult2"].active, .tab-btn[data-member="adult2"]:hover { background: #0891b2; }
+    .tab-btn[data-member="child"].active,  .tab-btn[data-member="child"]:hover  { background: #059669; }
+    .tab-btn[data-member="all"].active,    .tab-btn[data-member="all"]:hover    { background: #7c3aed; }
+
+    .main { max-width: 900px; margin: 1.5rem auto; padding: 0 1rem 3rem; }
+
+    /* Member name editor */
+    .name-editor {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      background: white;
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      flex-wrap: wrap;
+    }
+
+    .name-editor label { font-weight: 600; font-size: 0.9rem; min-width: 80px; }
+    .name-editor input {
+      flex: 1;
+      padding: 0.4rem 0.75rem;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      min-width: 120px;
+    }
+    .name-editor input:focus { outline: none; border-color: #667eea; }
+
+    /* Add class form */
+    .add-form {
+      background: white;
+      border-radius: 12px;
+      padding: 1.25rem 1.5rem;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      margin-bottom: 1.5rem;
+    }
+
+    .add-form h2 { font-size: 1rem; font-weight: 700; margin-bottom: 1rem; color: #4a5568; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #718096;
+      margin-bottom: 0.3rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 0.5rem 0.75rem;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: white;
+      transition: border-color 0.2s;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus { outline: none; border-color: #667eea; }
+
+    /* Day picker (multi-select checkboxes) */
+    .day-picker-group {
+      grid-column: 1 / -1;
+    }
+
+    .day-picker {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.3rem;
+    }
+
+    .day-picker label {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      cursor: pointer;
+      text-transform: none;
+      letter-spacing: 0;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #4a5568;
+    }
+
+    .day-picker input[type="checkbox"] { display: none; }
+
+    .day-chip {
+      padding: 0.35rem 0.7rem;
+      border-radius: 999px;
+      border: 1.5px solid #e2e8f0;
+      background: white;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #718096;
+      cursor: pointer;
+      transition: all 0.15s;
+      user-select: none;
+    }
+
+    .day-picker input[type="checkbox"]:checked + .day-chip {
+      background: #667eea;
+      border-color: #667eea;
+      color: white;
+    }
+
+    .btn-add {
+      width: 100%;
+      padding: 0.65rem;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+      margin-top: 0.75rem;
+    }
+    .btn-add:hover { opacity: 0.9; }
+
+    /* Schedule view */
+    .section-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #a0aec0;
+      margin-bottom: 0.6rem;
+    }
+
+    .week-view { display: flex; flex-direction: column; gap: 0.75rem; }
+
+    .day-block {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+      overflow: hidden;
+    }
+
+    .day-header {
+      padding: 0.6rem 1rem;
+      font-weight: 700;
+      font-size: 0.9rem;
+      background: #f7fafc;
+      border-bottom: 1px solid #edf2f7;
+      color: #4a5568;
+    }
+
+    .class-list { padding: 0.5rem; }
+
+    .class-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.6rem 0.75rem;
+      border-radius: 8px;
+      margin-bottom: 0.4rem;
+      transition: background 0.15s;
+    }
+
+    .class-item:last-child { margin-bottom: 0; }
+    .class-item:hover { background: #f7fafc; }
+
+    .member-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .dot-adult1 { background: #4f46e5; }
+    .dot-adult2 { background: #0891b2; }
+    .dot-child  { background: #059669; }
+
+    .class-info { flex: 1; min-width: 0; }
+    .class-name { font-weight: 600; font-size: 0.95rem; }
+    .class-meta { font-size: 0.8rem; color: #718096; margin-top: 0.1rem; display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+
+    .class-time {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #667eea;
+      white-space: nowrap;
+    }
+
+    .member-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      color: white;
+      white-space: nowrap;
+    }
+
+    .tag-adult1 { background: #4f46e5; }
+    .tag-adult2 { background: #0891b2; }
+    .tag-child  { background: #059669; }
+
+    /* Recurrence tag */
+    .recurrence-tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.1rem 0.45rem;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .recur-weekly    { background: #ebf8ff; color: #2b6cb0; }
+    .recur-biweekly  { background: #faf5ff; color: #6b46c1; }
+    .recur-every3    { background: #fff5f5; color: #c53030; }
+    .recur-monthly   { background: #f0fff4; color: #276749; }
+
+    .btn-delete, .btn-edit {
+      background: none;
+      border: none;
+      font-size: 1rem;
+      cursor: pointer;
+      padding: 0.2rem 0.4rem;
+      border-radius: 6px;
+      line-height: 1;
+      transition: color 0.15s;
+    }
+    .btn-delete { color: #cbd5e0; font-size: 1.1rem; }
+    .btn-delete:hover { color: #fc8181; }
+    .btn-edit { color: #cbd5e0; }
+    .btn-edit:hover { color: #667eea; }
+
+    .add-form.editing {
+      border: 2px solid #667eea;
+    }
+
+    .form-actions { display: flex; gap: 0.5rem; margin-top: 0.75rem; }
+    .form-actions .btn-add { margin-top: 0; flex: 1; }
+    .btn-cancel {
+      padding: 0.65rem 1.2rem;
+      background: #e2e8f0;
+      color: #4a5568;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+      white-space: nowrap;
+    }
+    .btn-cancel:hover { background: #cbd5e0; }
+
+    .empty-state {
+      text-align: center;
+      padding: 2rem;
+      color: #a0aec0;
+      font-size: 0.95rem;
+    }
+
+    /* Summary cards */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .summary-card {
+      background: white;
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      border-top: 4px solid;
+    }
+
+    .summary-card.adult1 { border-color: #4f46e5; }
+    .summary-card.adult2 { border-color: #0891b2; }
+    .summary-card.child  { border-color: #059669; }
+
+    .summary-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 0.3rem; }
+    .summary-card .count { font-size: 2rem; font-weight: 800; line-height: 1; }
+    .summary-card .count-label { font-size: 0.8rem; color: #718096; }
+
+    .summary-card.adult1 .count { color: #4f46e5; }
+    .summary-card.adult2 .count { color: #0891b2; }
+    .summary-card.child  .count  { color: #059669; }
+
+    .badge {
+      display: inline-block;
+      background: #fc8181;
+      color: white;
+      font-size: 0.7rem;
+      font-weight: 700;
+      border-radius: 999px;
+      padding: 0.1rem 0.4rem;
+      margin-left: 0.4rem;
+      vertical-align: middle;
+    }
+
+    @media (max-width: 600px) {
+      header h1 { font-size: 1.4rem; }
+      .form-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Family Class Schedule</h1>
+  <p>Track classes for every family member</p>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" data-member="all">All Members</button>
+  <button class="tab-btn" data-member="adult1" id="tab-adult1">Adult 1</button>
+  <button class="tab-btn" data-member="adult2" id="tab-adult2">Adult 2</button>
+  <button class="tab-btn" data-member="child" id="tab-child">Child</button>
+</div>
+
+<div class="main">
+
+  <div class="name-editor" id="name-editor" style="display:none;">
+    <label id="name-label">Name:</label>
+    <input type="text" id="name-input" placeholder="Enter name" maxlength="30" />
+    <button class="btn-add" style="width:auto;padding:0.4rem 1rem;" onclick="saveName()">Save Name</button>
+  </div>
+
+  <div class="add-form" id="add-form">
+    <h2 id="form-title">Add a Class</h2>
+    <div class="form-grid">
+      <div class="form-group" id="member-select-group">
+        <label>Member</label>
+        <select id="form-member">
+          <option value="adult1">Adult 1</option>
+          <option value="adult2">Adult 2</option>
+          <option value="child">Child</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Class Name</label>
+        <input type="text" id="form-name" placeholder="e.g. Yoga, Piano..." />
+      </div>
+      <div class="form-group">
+        <label>Start Time</label>
+        <input type="time" id="form-start" />
+      </div>
+      <div class="form-group">
+        <label>End Time</label>
+        <input type="time" id="form-end" />
+      </div>
+      <div class="form-group">
+        <label>Recurrence</label>
+        <select id="form-recurrence">
+          <option value="weekly">Every week</option>
+          <option value="biweekly">Every 2 weeks</option>
+          <option value="every3">Every 3 weeks</option>
+          <option value="monthly">Once a month</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Location (optional)</label>
+        <input type="text" id="form-location" placeholder="e.g. Community Centre" />
+      </div>
+      <!-- Day picker spans full width -->
+      <div class="form-group day-picker-group">
+        <label>Days</label>
+        <div class="day-picker" id="day-picker">
+          <!-- chips injected by JS -->
+        </div>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn-add" id="form-submit-btn" onclick="submitForm()">+ Add Class</button>
+      <button class="btn-cancel" id="form-cancel-btn" onclick="cancelEdit()" style="display:none;">Cancel</button>
+    </div>
+  </div>
+
+  <div id="schedule-view"></div>
+
+</div>
+
+<script>
+  const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+  const DAY_SHORT = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+
+  const RECURRENCE_LABELS = {
+    weekly:   'Every week',
+    biweekly: 'Every 2 weeks',
+    every3:   'Every 3 weeks',
+    monthly:  'Monthly',
+  };
+
+  const RECURRENCE_CLASS = {
+    weekly:   'recur-weekly',
+    biweekly: 'recur-biweekly',
+    every3:   'recur-every3',
+    monthly:  'recur-monthly',
+  };
+
+  let state = {
+    names: { adult1: 'Adult 1', adult2: 'Adult 2', child: 'Child' },
+    classes: []
+  };
+
+  let currentTab = 'all';
+  let editingId = null;
+
+  // Build day picker chips
+  function buildDayPicker() {
+    const picker = document.getElementById('day-picker');
+    picker.innerHTML = DAYS.map((day, i) => `
+      <label>
+        <input type="checkbox" name="day" value="${day}" />
+        <span class="day-chip">${DAY_SHORT[i]}</span>
+      </label>`).join('');
+  }
+
+  function getSelectedDays() {
+    return [...document.querySelectorAll('#day-picker input[type=checkbox]:checked')]
+      .map(cb => cb.value);
+  }
+
+  function load() {
+    const saved = localStorage.getItem('familySchedule');
+    if (saved) {
+      try { state = JSON.parse(saved); } catch(e) {}
+    }
+    updateTabLabels();
+    buildDayPicker();
+    render();
+  }
+
+  function save() {
+    localStorage.setItem('familySchedule', JSON.stringify(state));
+  }
+
+  function updateTabLabels() {
+    document.getElementById('tab-adult1').textContent = state.names.adult1;
+    document.getElementById('tab-adult2').textContent = state.names.adult2;
+    document.getElementById('tab-child').textContent = state.names.child;
+
+    const sel = document.getElementById('form-member');
+    sel.options[0].text = state.names.adult1;
+    sel.options[1].text = state.names.adult2;
+    sel.options[2].text = state.names.child;
+  }
+
+  function saveName() {
+    const val = document.getElementById('name-input').value.trim();
+    if (!val) return;
+    state.names[currentTab] = val;
+    save();
+    updateTabLabels();
+    render();
+    alert('Name saved!');
+  }
+
+  function submitForm() {
+    const member = currentTab === 'all'
+      ? document.getElementById('form-member').value
+      : currentTab;
+    const name = document.getElementById('form-name').value.trim();
+    const days = getSelectedDays();
+    const start = document.getElementById('form-start').value;
+    const end = document.getElementById('form-end').value;
+    const recurrence = document.getElementById('form-recurrence').value;
+    const location = document.getElementById('form-location').value.trim();
+
+    if (!name) { alert('Please enter a class name.'); return; }
+    if (!start) { alert('Please enter a start time.'); return; }
+    if (days.length === 0) { alert('Please select at least one day.'); return; }
+
+    if (editingId !== null) {
+      // Update existing
+      const idx = state.classes.findIndex(c => c.id === editingId);
+      if (idx !== -1) {
+        state.classes[idx] = { id: editingId, member, name, days, start, end, recurrence, location };
+      }
+    } else {
+      state.classes.push({ id: Date.now(), member, name, days, start, end, recurrence, location });
+    }
+
+    save();
+    clearForm();
+    render();
+  }
+
+  function editClass(id) {
+    const c = state.classes.find(c => c.id === id);
+    if (!c) return;
+
+    editingId = id;
+
+    // Populate form fields
+    document.getElementById('form-member').value = c.member;
+    document.getElementById('form-name').value = c.name;
+    document.getElementById('form-start').value = c.start;
+    document.getElementById('form-end').value = c.end || '';
+    document.getElementById('form-recurrence').value = c.recurrence || 'weekly';
+    document.getElementById('form-location').value = c.location || '';
+
+    // Set day chips
+    document.querySelectorAll('#day-picker input[type=checkbox]').forEach(cb => {
+      cb.checked = (c.days || []).includes(cb.value);
+    });
+
+    // Update form UI
+    document.getElementById('form-title').textContent = 'Edit Class';
+    document.getElementById('form-submit-btn').textContent = 'Save Changes';
+    document.getElementById('form-cancel-btn').style.display = '';
+    document.getElementById('add-form').classList.add('editing');
+
+    // Scroll form into view
+    document.getElementById('add-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function cancelEdit() {
+    editingId = null;
+    clearForm();
+    render();
+  }
+
+  function clearForm() {
+    editingId = null;
+    document.getElementById('form-name').value = '';
+    document.getElementById('form-start').value = '';
+    document.getElementById('form-end').value = '';
+    document.getElementById('form-location').value = '';
+    document.querySelectorAll('#day-picker input[type=checkbox]').forEach(cb => cb.checked = false);
+    document.getElementById('form-submit-btn').textContent = '+ Add Class';
+    document.getElementById('form-cancel-btn').style.display = 'none';
+    document.getElementById('add-form').classList.remove('editing');
+    // Restore form title based on current tab
+    const formTitle = document.getElementById('form-title');
+    formTitle.textContent = currentTab === 'all'
+      ? 'Add a Class'
+      : `Add a Class for ${state.names[currentTab]}`;
+  }
+
+  function deleteClass(id) {
+    state.classes = state.classes.filter(c => c.id !== id);
+    save();
+    render();
+  }
+
+  function formatTime(t) {
+    if (!t) return '';
+    const [h, m] = t.split(':');
+    const hour = parseInt(h);
+    const ampm = hour >= 12 ? 'PM' : 'AM';
+    const h12 = hour % 12 || 12;
+    return `${h12}:${m} ${ampm}`;
+  }
+
+  // Count unique classes (not occurrences per day)
+  function countClasses(member) {
+    return state.classes.filter(c => c.member === member).length;
+  }
+
+  function render() {
+    const view = document.getElementById('schedule-view');
+    const nameEditor = document.getElementById('name-editor');
+    const memberSelectGroup = document.getElementById('member-select-group');
+    const formTitle = document.getElementById('form-title');
+
+    if (currentTab === 'all') {
+      nameEditor.style.display = 'none';
+      memberSelectGroup.style.display = '';
+      formTitle.textContent = 'Add a Class';
+    } else {
+      nameEditor.style.display = 'flex';
+      memberSelectGroup.style.display = 'none';
+      document.getElementById('name-input').value = state.names[currentTab];
+      formTitle.textContent = `Add a Class for ${state.names[currentTab]}`;
+    }
+
+    const filtered = currentTab === 'all'
+      ? state.classes
+      : state.classes.filter(c => c.member === currentTab);
+
+    let html = '';
+
+    // Summary cards
+    if (currentTab === 'all') {
+      html += `<div class="summary-grid">
+        ${['adult1','adult2','child'].map(m => `
+        <div class="summary-card ${m}">
+          <h3>${escHtml(state.names[m])}</h3>
+          <div class="count">${countClasses(m)}</div>
+          <div class="count-label">classes scheduled</div>
+        </div>`).join('')}
+      </div>`;
+    }
+
+    html += `<div class="section-label">Weekly Schedule</div><div class="week-view">`;
+
+    let anyClass = false;
+
+    DAYS.forEach(day => {
+      // Find all classes that include this day
+      const dayClasses = filtered
+        .filter(c => c.days && c.days.includes(day))
+        .sort((a, b) => a.start.localeCompare(b.start));
+
+      if (dayClasses.length === 0) return;
+      anyClass = true;
+
+      html += `<div class="day-block">
+        <div class="day-header">${day} <span class="badge">${dayClasses.length}</span></div>
+        <div class="class-list">`;
+
+      dayClasses.forEach(c => {
+        const timeStr = c.end ? `${formatTime(c.start)} \u2013 ${formatTime(c.end)}` : formatTime(c.start);
+        const memberName = state.names[c.member];
+        const recurLabel = RECURRENCE_LABELS[c.recurrence] || 'Every week';
+        const recurCls   = RECURRENCE_CLASS[c.recurrence] || 'recur-weekly';
+
+        // Show which other days this class also runs on
+        const otherDays = (c.days || []).filter(d => d !== day).map(d => DAY_SHORT[DAYS.indexOf(d)]).join(', ');
+
+        html += `<div class="class-item">
+          <div class="member-dot dot-${c.member}"></div>
+          <div class="class-info">
+            <div class="class-name">${escHtml(c.name)}</div>
+            <div class="class-meta">
+              ${c.location ? `<span>${escHtml(c.location)}</span>` : ''}
+              ${otherDays ? `<span style="color:#a0aec0;">also ${otherDays}</span>` : ''}
+            </div>
+          </div>
+          <div class="class-time">${timeStr}</div>
+          <span class="recurrence-tag ${recurCls}">${recurLabel}</span>
+          ${currentTab === 'all' ? `<span class="member-tag tag-${c.member}">${escHtml(memberName)}</span>` : ''}
+          <button class="btn-edit" onclick="editClass(${c.id})" title="Edit">&#x270E;</button>
+          <button class="btn-delete" onclick="deleteClass(${c.id})" title="Remove">&#x2715;</button>
+        </div>`;
+      });
+
+      html += `</div></div>`;
+    });
+
+    if (!anyClass) {
+      html += `<div class="empty-state">No classes scheduled yet. Add one above!</div>`;
+    }
+
+    html += `</div>`;
+    view.innerHTML = html;
+  }
+
+  function escHtml(str) {
+    return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentTab = btn.dataset.member;
+      render();
+    });
+  });
+
+  load();
+</script>
+</body>
+</html>
