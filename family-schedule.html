@@ -620,12 +620,12 @@
     if (currentTab === 'all') {
       nameEditor.style.display = 'none';
       memberSelectGroup.style.display = '';
-      formTitle.textContent = 'Add a Class';
+      if (editingId === null) formTitle.textContent = 'Add a Class';
     } else {
       nameEditor.style.display = 'flex';
       memberSelectGroup.style.display = 'none';
       document.getElementById('name-input').value = state.names[currentTab];
-      formTitle.textContent = `Add a Class for ${state.names[currentTab]}`;
+      if (editingId === null) formTitle.textContent = `Add a Class for ${state.names[currentTab]}`;
     }
 
     const filtered = currentTab === 'all'
