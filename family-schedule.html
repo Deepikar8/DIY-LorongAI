@@ -592,6 +592,9 @@
   }
 
   function deleteClass(id) {
+    const c = state.classes.find(c => c.id === id);
+    if (!c) return;
+    if (!confirm(`Remove "${c.name}"?`)) return;
     state.classes = state.classes.filter(c => c.id !== id);
     save();
     render();
